@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+  <title>Grocery List</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --card-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --placeholder: #94a3b8;
+      --primary: #2563eb;
+      --primary-text: #ffffff;
+      --danger: #dc2626;
+      --secondary: #f1f5f9;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --card-muted: #162032;
+        --border: #334155;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --placeholder: #64748b;
+        --primary: #3b82f6;
+        --primary-text: #ffffff;
+        --danger: #f87171;
+        --secondary: #334155;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      max-width: 28rem;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.375rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    #item-summary {
+      margin: 0.15rem 0 0;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    #add-form {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    #item-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 46px;
+      padding: 0.625rem 0.875rem;
+      border-radius: 0.75rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 1rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    #item-input::placeholder {
+      color: var(--placeholder);
+    }
+
+    #item-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 25%, transparent);
+    }
+
+    #add-btn {
+      min-height: 46px;
+      padding: 0 1rem;
+      border: none;
+      border-radius: 0.75rem;
+      background: var(--primary);
+      color: var(--primary-text);
+      font-size: 0.875rem;
+      font-weight: 600;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.375rem;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    #add-btn:active {
+      transform: scale(0.97);
+    }
+
+    .list-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      overflow: hidden;
+    }
+
+    #grocery-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .grocery-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.375rem 0.375rem 0.375rem 0.5rem;
+      border-bottom: 1px solid var(--border);
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .grocery-item:last-child {
+      border-bottom: none;
+    }
+
+    .grocery-item.checked {
+      opacity: 0.55;
+      background: var(--card-muted);
+    }
+
+    .check-btn,
+    .delete-btn {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: transparent;
+      border-radius: 0.75rem;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .check-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 0.5rem;
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .grocery-item.checked .check-box {
+      background: var(--muted);
+      border-color: var(--muted);
+      color: var(--card);
+    }
+
+    .label-btn {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      padding: 0.625rem 0.25rem;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 1rem;
+      line-height: 1.375;
+      font-family: inherit;
+      word-break: break-word;
+      cursor: pointer;
+    }
+
+    .grocery-item.checked .label-btn {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .delete-btn {
+      color: var(--muted);
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .delete-btn:hover,
+    .delete-btn:active {
+      color: var(--danger);
+      background: var(--secondary);
+    }
+
+    #empty-state {
+      padding: 3rem 1.5rem;
+      text-align: center;
+    }
+
+    #empty-state.hidden,
+    #grocery-list.hidden {
+      display: none;
+    }
+
+    .empty-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 0.5rem;
+      border-radius: 9999px;
+      background: var(--secondary);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-title {
+      margin: 0;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .empty-subtitle {
+      margin: 0.35rem 0 0;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Grocery List</h1>
+      <p id="item-summary">0 items</p>
+    </header>
+
+    <form id="add-form" autocomplete="off">
+      <label for="item-input" class="sr-only">Add grocery item</label>
+      <input
+        id="item-input"
+        type="text"
+        enterkeyhint="done"
+        placeholder="Add an item (e.g. Milk, Eggs)..."
+      />
+      <button id="add-btn" type="submit" aria-label="Add item">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        <span>Add</span>
+      </button>
+    </form>
+
+    <section aria-label="Grocery items" class="list-card">
+      <ul id="grocery-list"></ul>
+
+      <div id="empty-state" class="hidden">
+        <div class="empty-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8" cy="21" r="1" />
+            <circle cx="19" cy="21" r="1" />
+            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+          </svg>
+        </div>
+        <p class="empty-title">Your grocery list is empty</p>
+        <p class="empty-subtitle">Type an item above and tap Add. Items stay saved until you delete them.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'grocery_list_items_v1';
+
+      const form = document.getElementById('add-form');
+      const input = document.getElementById('item-input');
+      const listEl = document.getElementById('grocery-list');
+      const emptyEl = document.getElementById('empty-state');
+      const summaryEl = document.getElementById('item-summary');
+
+      let items = loadItems();
+
+      function loadItems() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed.filter(
+            (item) =>
+              item &&
+              typeof item.id === 'string' &&
+              typeof item.text === 'string' &&
+              typeof item.checked === 'boolean'
+          );
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveItems() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        } catch (err) {
+          // Ignore storage quota / privacy mode errors gracefully
+        }
+      }
+
+      function createId() {
+        if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+          return crypto.randomUUID();
+        }
+        return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function getOrderedItems() {
+        const unchecked = items.filter((item) => !item.checked);
+        const checked = items.filter((item) => item.checked);
+        return [...unchecked, ...checked];
+      }
+
+      function addItem(text) {
+        const trimmed = text.trim();
+        if (!trimmed) return;
+        items.unshift({
+          id: createId(),
+          text: trimmed,
+          checked: false,
+          createdAt: Date.now()
+        });
+        saveItems();
+        render();
+      }
+
+      function toggleItem(id) {
+        items = items.map((item) =>
+          item.id === id ? { ...item, checked: !item.checked } : item
+        );
+        saveItems();
+        render();
+      }
+
+      function deleteItem(id) {
+        items = items.filter((item) => item.id !== id);
+        saveItems();
+        render();
+      }
+
+      function updateSummary() {
+        const total = items.length;
+        const remaining = items.filter((item) => !item.checked).length;
+        if (total === 0) {
+          summaryEl.textContent = '0 items';
+        } else if (remaining === 0) {
+          summaryEl.textContent = `All ${total} ${total === 1 ? 'item' : 'items'} checked`;
+        } else {
+          summaryEl.textContent = `${remaining} to buy · ${total} total`;
+        }
+      }
+
+      function render() {
+        updateSummary();
+        listEl.innerHTML = '';
+
+        if (items.length === 0) {
+          listEl.classList.add('hidden');
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+
+        listEl.classList.remove('hidden');
+        emptyEl.classList.add('hidden');
+
+        const ordered = getOrderedItems();
+
+        ordered.forEach((item) => {
+          const li = document.createElement('li');
+          li.className = 'grocery-item' + (item.checked ? ' checked' : '');
+
+          const checkBtn = document.createElement('button');
+          checkBtn.type = 'button';
+          checkBtn.className = 'check-btn';
+          checkBtn.setAttribute('role', 'checkbox');
+          checkBtn.setAttribute('aria-checked', String(item.checked));
+          checkBtn.setAttribute(
+            'aria-label',
+            (item.checked ? 'Uncheck ' : 'Check ') + item.text
+          );
+
+          const box = document.createElement('span');
+          box.className = 'check-box';
+          if (item.checked) {
+            box.innerHTML =
+              '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+          }
+          checkBtn.appendChild(box);
+          checkBtn.addEventListener('click', () => toggleItem(item.id));
+
+          const labelBtn = document.createElement('button');
+          labelBtn.type = 'button';
+          labelBtn.className = 'label-btn';
+          labelBtn.textContent = item.text;
+          labelBtn.addEventListener('click', () => toggleItem(item.id));
+
+          const deleteBtn = document.createElement('button');
+          deleteBtn.type = 'button';
+          deleteBtn.className = 'delete-btn';
+          deleteBtn.setAttribute('aria-label', 'Delete ' + item.text);
+          deleteBtn.innerHTML =
+            '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>';
+          deleteBtn.addEventListener('click', () => deleteItem(item.id));
+
+          li.appendChild(checkBtn);
+          li.appendChild(labelBtn);
+          li.appendChild(deleteBtn);
+          listEl.appendChild(li);
+        });
+      }
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        addItem(input.value);
+        input.value = '';
+        input.focus();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
